@@ -19,10 +19,11 @@ played by a human and sampled into four windows, and the track was already in th
 
 ## Install
 
-```bash
-/plugin marketplace add mkolew/gameplay-promo
-/plugin install gameplay-promo
+```text
+/plugin install gameplay-promo --marketplace mkolew/gameplay-promo
 ```
+
+Or from the [mkolew marketplace](https://github.com/mkolew/ai): `/plugin install gameplay-promo --marketplace mkolew/ai`.
 
 Then `/gameplay-promo`, or just ask for a trailer or a gameplay video.
 
