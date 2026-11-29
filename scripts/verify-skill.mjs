@@ -94,8 +94,10 @@ const plugin = readJson('.claude-plugin/plugin.json');
 if (plugin) {
   if (plugin.name !== SKILL) problems.push(`.claude-plugin/plugin.json: "name" must be "${SKILL}"`);
   if (!plugin.description) problems.push('.claude-plugin/plugin.json: missing "description"');
-  if (!plugin.version) problems.push('.claude-plugin/plugin.json: missing "version"');
   if (!plugin.author?.name) problems.push('.claude-plugin/plugin.json: missing "author.name"');
+  // Without a version Claude Code uses the commit SHA, so every push reaches installed users.
+  if (plugin.version)
+    problems.push('.claude-plugin/plugin.json: remove "version" (it pins installs)');
 }
 
 const marketplace = readJson('.claude-plugin/marketplace.json');
