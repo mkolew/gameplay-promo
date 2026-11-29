@@ -9,13 +9,5 @@
   },
   "homepage": "https://github.com/mkolew/gameplay-promo",
   "repository": "https://github.com/mkolew/gameplay-promo",
-  "keywords": [
-    "video",
-    "trailer",
-    "gameplay",
-    "godot",
-    "unity",
-    "ffmpeg",
-    "store-listing"
-  ]
+  "keywords": ["video", "trailer", "gameplay", "godot", "unity", "ffmpeg", "store-listing"]
 }

@@ -14,11 +14,11 @@
  * any light in it at all.
  */
 
-import { execFile, spawn } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
-import { basename, join } from "node:path";
-import { pathToFileURL } from "node:url";
-import { promisify } from "node:util";
+import { execFile, spawn } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
@@ -44,12 +44,12 @@ function readyPrompt(shot) {
       `  Play for about ${shot.seconds}s, then quit the game to end the take.\n\n` +
       `  Note the game will feel slower than usual while recording — every frame is\n` +
       `  encoded as it is drawn. The finished video plays at full speed.\n\n` +
-      `  Press Enter when ready. `,
+      `  Press Enter when ready. `
   );
 
   return new Promise((resolve) => {
     process.stdin.resume();
-    process.stdin.once("data", () => {
+    process.stdin.once('data', () => {
       process.stdin.pause();
       resolve();
     });
@@ -74,21 +74,17 @@ function capture(shot, out) {
   const frames = Math.round(shot.seconds * fps);
 
   let command = shot.command;
-  if (command.includes("{{out}}")) {
-    command = command
-      .replaceAll("{{out}}", out)
-      .replaceAll("{{frames}}", String(frames));
+  if (command.includes('{{out}}')) {
+    command = command.replaceAll('{{out}}', out).replaceAll('{{frames}}', String(frames));
   } else {
     command = `${command} --out ${JSON.stringify(out)} --seconds ${shot.seconds}`;
   }
 
   return new Promise((resolve, reject) => {
-    const child = spawn(command, { shell: true, stdio: "inherit" });
-    child.on("error", reject);
-    child.on("exit", (code) =>
-      code === 0
-        ? resolve()
-        : reject(new Error(`shot "${shot.name}" exited ${code}`)),
+    const child = spawn(command, { shell: true, stdio: 'inherit' });
+    child.on('error', reject);
+    child.on('exit', (code) =>
+      code === 0 ? resolve() : reject(new Error(`shot "${shot.name}" exited ${code}`))
     );
   });
 }
@@ -100,24 +96,24 @@ function capture(shot, out) {
  * @returns {Promise<{ width: number, height: number, fps: number, seconds: number }>}
  */
 async function probe(path) {
-  const { stdout } = await run("ffprobe", [
-    "-v",
-    "error",
-    "-select_streams",
-    "v:0",
-    "-show_entries",
-    "stream=width,height,r_frame_rate",
-    "-show_entries",
-    "format=duration",
-    "-of",
-    "json",
+  const { stdout } = await run('ffprobe', [
+    '-v',
+    'error',
+    '-select_streams',
+    'v:0',
+    '-show_entries',
+    'stream=width,height,r_frame_rate',
+    '-show_entries',
+    'format=duration',
+    '-of',
+    'json',
     path,
   ]);
 
   const data = JSON.parse(stdout);
   const stream = data.streams?.[0] ?? {};
-  const [num, den] = String(stream.r_frame_rate ?? "0/1")
-    .split("/")
+  const [num, den] = String(stream.r_frame_rate ?? '0/1')
+    .split('/')
     .map(Number);
 
   return {
@@ -140,20 +136,20 @@ async function probe(path) {
  * @returns {Promise<number>}
  */
 async function luma(path, at) {
-  const { stderr } = await run("ffmpeg", [
-    "-v",
-    "info",
-    "-ss",
+  const { stderr } = await run('ffmpeg', [
+    '-v',
+    'info',
+    '-ss',
     String(at),
-    "-i",
+    '-i',
     path,
-    "-frames:v",
-    "1",
-    "-vf",
-    "signalstats,metadata=print:key=lavfi.signalstats.YAVG",
-    "-f",
-    "null",
-    "-",
+    '-frames:v',
+    '1',
+    '-vf',
+    'signalstats,metadata=print:key=lavfi.signalstats.YAVG',
+    '-f',
+    'null',
+    '-',
   ]);
 
   const found = stderr.match(/YAVG=([0-9.]+)/);
@@ -171,7 +167,7 @@ async function luma(path, at) {
  * @returns {Promise<Array<{ name: string, path: string, seconds: number }>>}
  */
 export async function film(plan, outDir) {
-  const clipDir = join(outDir, "clips");
+  const clipDir = join(outDir, 'clips');
   mkdirSync(clipDir, { recursive: true });
 
   const clips = [];
@@ -192,9 +188,7 @@ export async function film(plan, outDir) {
 
     const problems = [];
     if (info.width < 640 || info.height < 360) {
-      problems.push(
-        `resolution ${info.width}x${info.height} is too small to publish`,
-      );
+      problems.push(`resolution ${info.width}x${info.height} is too small to publish`);
     }
     /*
      * A played take is however long the player made it, so there is no target to fall short of —
@@ -203,28 +197,22 @@ export async function film(plan, outDir) {
     if (shot.interactive) {
       if (info.seconds < MIN_INTERACTIVE_S) {
         problems.push(
-          `only ${info.seconds.toFixed(2)}s recorded — was the game quit straight away?`,
+          `only ${info.seconds.toFixed(2)}s recorded — was the game quit straight away?`
         );
       }
     } else if (info.seconds < shot.seconds * 0.5) {
-      problems.push(
-        `only ${info.seconds.toFixed(2)}s of the ${shot.seconds}s asked for`,
-      );
+      problems.push(`only ${info.seconds.toFixed(2)}s of the ${shot.seconds}s asked for`);
     }
     if (middle < BLACK_LUMA) {
-      problems.push(
-        `the middle frame is black (average luma ${middle.toFixed(1)}) — did it draw?`,
-      );
+      problems.push(`the middle frame is black (average luma ${middle.toFixed(1)}) — did it draw?`);
     }
     if (problems.length > 0) {
-      throw new Error(
-        `shot "${shot.name}" is unusable:\n  - ${problems.join("\n  - ")}`,
-      );
+      throw new Error(`shot "${shot.name}" is unusable:\n  - ${problems.join('\n  - ')}`);
     }
 
     process.stdout.write(
       `  ok ${info.width}x${info.height} @ ${info.fps.toFixed(0)}fps, ` +
-        `${info.seconds.toFixed(2)}s, luma ${middle.toFixed(0)}\n`,
+        `${info.seconds.toFixed(2)}s, luma ${middle.toFixed(0)}\n`
     );
     clips.push({ name: shot.name, path, seconds: info.seconds });
   }
@@ -237,22 +225,19 @@ export async function film(plan, outDir) {
  * made importing this module throw before the importer got a chance to use it.
  */
 const argv = process.argv.slice(2);
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
-  const planPath = argv.find((a) => !a.startsWith("--"));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const planPath = argv.find((a) => !a.startsWith('--'));
   if (!planPath) {
-    console.error("usage: node film.mjs <plan.json> [--out-dir promo-output]");
+    console.error('usage: node film.mjs <plan.json> [--out-dir promo-output]');
     process.exit(2);
   }
 
-  const outAt = argv.indexOf("--out-dir");
-  const outDir = outAt >= 0 ? argv[outAt + 1] : "promo-output";
-  const plan = JSON.parse(readFileSync(planPath, "utf8"));
+  const outAt = argv.indexOf('--out-dir');
+  const outDir = outAt >= 0 ? argv[outAt + 1] : 'promo-output';
+  const plan = JSON.parse(readFileSync(planPath, 'utf8'));
 
   const clips = await film(plan, outDir);
-  console.log(`\n${clips.length} clip(s) ready in ${join(outDir, "clips")}`);
+  console.log(`\n${clips.length} clip(s) ready in ${join(outDir, 'clips')}`);
   for (const clip of clips) {
     console.log(`  ${basename(clip.path)}  ${clip.seconds.toFixed(2)}s`);
   }

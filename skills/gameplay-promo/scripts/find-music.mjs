@@ -15,48 +15,39 @@
  * This only lists. Choosing is the user's, and the skill is explicit that it must ask.
  */
 
-import { execFile } from "node:child_process";
-import { readdirSync, statSync, writeFileSync } from "node:fs";
-import { basename, extname, join, relative, sep } from "node:path";
-import { pathToFileURL } from "node:url";
-import { promisify } from "node:util";
+import { execFile } from 'node:child_process';
+import { readdirSync, statSync, writeFileSync } from 'node:fs';
+import { basename, extname, join, relative, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 
-import { analyse } from "./beats.mjs";
+import { analyse } from './beats.mjs';
 
 const run = promisify(execFile);
 
 /** Container formats worth considering. Anything ffprobe can open, in practice. */
-const AUDIO = new Set([
-  ".ogg",
-  ".mp3",
-  ".wav",
-  ".flac",
-  ".m4a",
-  ".aac",
-  ".opus",
-  ".wma",
-]);
+const AUDIO = new Set(['.ogg', '.mp3', '.wav', '.flac', '.m4a', '.aac', '.opus', '.wma']);
 
 /** Directories that never hold a project's own music, and cost minutes to walk. */
 const SKIP = new Set([
-  "node_modules",
-  ".git",
-  "build",
-  "dist",
-  "out",
-  "target",
-  "Library",
-  "Temp",
-  "obj",
-  "bin",
-  ".godot",
-  ".wrangler",
-  ".next",
-  "vendor",
-  "Pods",
-  "venv",
-  ".venv",
-  "__pycache__",
+  'node_modules',
+  '.git',
+  'build',
+  'dist',
+  'out',
+  'target',
+  'Library',
+  'Temp',
+  'obj',
+  'bin',
+  '.godot',
+  '.wrangler',
+  '.next',
+  'vendor',
+  'Pods',
+  'venv',
+  '.venv',
+  '__pycache__',
 ]);
 
 /** Shorter than this is a sound effect, not a soundtrack. Still listed, just flagged. */
@@ -84,7 +75,7 @@ function walk(dir, depth = 6) {
 
   const found = [];
   for (const entry of entries) {
-    if (entry.name.startsWith(".") && entry.name !== ".") {
+    if (entry.name.startsWith('.') && entry.name !== '.') {
       continue;
     }
     const path = join(dir, entry.name);
@@ -108,13 +99,13 @@ function walk(dir, depth = 6) {
  */
 async function seconds(path) {
   try {
-    const { stdout } = await run("ffprobe", [
-      "-v",
-      "error",
-      "-show_entries",
-      "format=duration",
-      "-of",
-      "default=nw=1:nk=1",
+    const { stdout } = await run('ffprobe', [
+      '-v',
+      'error',
+      '-show_entries',
+      'format=duration',
+      '-of',
+      'default=nw=1:nk=1',
       path,
     ]);
     return Number(stdout.trim()) || 0;
@@ -207,33 +198,30 @@ function dedupe(tracks) {
  * made importing this module throw before the importer got a chance to use it.
  */
 const argv = process.argv.slice(2);
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
-  const dir = argv.find((a) => !a.startsWith("--")) ?? ".";
-  const tracks = await findMusic(dir, argv.includes("--beats"));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const dir = argv.find((a) => !a.startsWith('--')) ?? '.';
+  const tracks = await findMusic(dir, argv.includes('--beats'));
 
-  const jsonAt = argv.indexOf("--json");
+  const jsonAt = argv.indexOf('--json');
   if (jsonAt >= 0 && argv[jsonAt + 1]) {
     writeFileSync(argv[jsonAt + 1], JSON.stringify(tracks, null, 2));
   }
 
   if (tracks.length === 0) {
-    console.log("no audio files found — ask the user for a path");
+    console.log('no audio files found — ask the user for a path');
   } else {
     const music = tracks.filter((t) => t.likelyTrack);
     console.log(
-      `${tracks.length} distinct audio file(s), ${music.length} long enough to be music:\n`,
+      `${tracks.length} distinct audio file(s), ${music.length} long enough to be music:\n`
     );
     for (const track of tracks) {
-      const mark = track.likelyTrack ? "♪" : " ";
+      const mark = track.likelyTrack ? '♪' : ' ';
       const beat = track.bpm
         ? `  ${String(track.bpm).padStart(6)} BPM (conf ${track.confidence})`
-        : "";
-      const copies = track.copies > 1 ? `  (${track.copies} copies)` : "";
+        : '';
+      const copies = track.copies > 1 ? `  (${track.copies} copies)` : '';
       console.log(
-        `  ${mark} ${String(Math.round(track.seconds)).padStart(4)}s  ${track.path}${beat}${copies}`,
+        `  ${mark} ${String(Math.round(track.seconds)).padStart(4)}s  ${track.path}${beat}${copies}`
       );
     }
   }

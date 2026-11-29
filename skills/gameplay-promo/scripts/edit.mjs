@@ -20,13 +20,13 @@
  * track the user picked, laid under the whole film.
  */
 
-import { execFile } from "node:child_process";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
-import { promisify } from "node:util";
+import { execFile } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 
-import { analyse, snap } from "./beats.mjs";
+import { analyse, snap } from './beats.mjs';
 
 const run = promisify(execFile);
 
@@ -66,13 +66,13 @@ const SEGMENT_S = 6;
  * @returns {Promise<number>}
  */
 async function duration(path) {
-  const { stdout } = await run("ffprobe", [
-    "-v",
-    "error",
-    "-show_entries",
-    "format=duration",
-    "-of",
-    "default=nw=1:nk=1",
+  const { stdout } = await run('ffprobe', [
+    '-v',
+    'error',
+    '-show_entries',
+    'format=duration',
+    '-of',
+    'default=nw=1:nk=1',
     path,
   ]);
   return Number(stdout.trim());
@@ -94,7 +94,7 @@ async function windows(plan, outDir) {
   const out = [];
 
   for (const shot of plan.shots) {
-    const path = join(outDir, "clips", `${shot.name}.avi`);
+    const path = join(outDir, 'clips', `${shot.name}.avi`);
     const length = await duration(path);
     const skip = shot.skip ?? 0;
     const available = Math.max(0, length - skip);
@@ -130,7 +130,7 @@ async function windows(plan, outDir) {
     if (fits < count) {
       process.stdout.write(
         `  note: ${shot.name} holds ${fits} segment(s) of ${each}s, not ${count} — ` +
-          `the take is ${length.toFixed(1)}s\n`,
+          `the take is ${length.toFixed(1)}s\n`
       );
     }
   }
@@ -189,19 +189,19 @@ function graph(shots, fps) {
     parts.push(
       `[${i}:v]trim=start=${shot.start}:duration=${shot.seconds},setpts=PTS-STARTPTS,` +
         `fps=${fps},format=yuv420p,` +
-        `fade=t=in:st=0:d=${DIP},fade=t=out:st=${out.toFixed(3)}:d=${DIP}[v${i}]`,
+        `fade=t=in:st=0:d=${DIP},fade=t=out:st=${out.toFixed(3)}:d=${DIP}[v${i}]`
     );
   });
 
-  const labels = shots.map((_, i) => `[v${i}]`).join("");
+  const labels = shots.map((_, i) => `[v${i}]`).join('');
   parts.push(`${labels}concat=n=${shots.length}:v=1:a=0[vc]`);
 
   parts.push(
     `[vc]fade=t=in:st=0:d=${HEAD_FADE},` +
-      `fade=t=out:st=${Math.max(0, total - TAIL_FADE).toFixed(3)}:d=${TAIL_FADE}[vout]`,
+      `fade=t=out:st=${Math.max(0, total - TAIL_FADE).toFixed(3)}:d=${TAIL_FADE}[vout]`
   );
 
-  return { filter: parts.join(";"), total };
+  return { filter: parts.join(';'), total };
 }
 
 /**
@@ -216,7 +216,7 @@ function graph(shots, fps) {
  */
 export async function edit(plan, outDir) {
   const fps = plan.fps ?? 30;
-  const output = join(outDir, plan.output ?? "promo.mp4");
+  const output = join(outDir, plan.output ?? 'promo.mp4');
   const track = plan.music ?? null;
 
   let beats = [];
@@ -226,65 +226,63 @@ export async function edit(plan, outDir) {
     if (music.confidence >= MIN_CONFIDENCE) {
       beats = music.beats;
       bpm = music.bpm;
-      process.stdout.write(
-        `music: ${music.bpm} BPM, confidence ${music.confidence}\n`,
-      );
+      process.stdout.write(`music: ${music.bpm} BPM, confidence ${music.confidence}\n`);
     } else {
       process.stdout.write(
-        `music: no reliable beat (confidence ${music.confidence}); cutting without it\n`,
+        `music: no reliable beat (confidence ${music.confidence}); cutting without it\n`
       );
     }
   } else {
-    process.stdout.write("music: none given — the film will be silent\n");
+    process.stdout.write('music: none given — the film will be silent\n');
   }
 
   const sampled = await windows(plan, outDir);
   const shots = alignToBeats(sampled, beats);
   for (const shot of shots) {
     process.stdout.write(
-      `  ${shot.name}: ${shot.seconds}s from ${shot.start}s, ends at ${shot.cutAt}s\n`,
+      `  ${shot.name}: ${shot.seconds}s from ${shot.start}s, ends at ${shot.cutAt}s\n`
     );
   }
 
   const { filter, total } = graph(shots, fps);
-  const args = ["-v", "error", "-y"];
+  const args = ['-v', 'error', '-y'];
   for (const shot of shots) {
-    args.push("-i", shot.path);
+    args.push('-i', shot.path);
   }
 
   let full = filter;
-  const maps = ["-map", "[vout]"];
+  const maps = ['-map', '[vout]'];
 
   if (track) {
-    args.push("-i", track);
+    args.push('-i', track);
     const index = shots.length;
     full +=
       `;[${index}:a]atrim=duration=${total.toFixed(3)},asetpts=PTS-STARTPTS,` +
       `volume=${plan.musicGain ?? MUSIC_GAIN},afade=t=in:st=0:d=0.5,` +
       `afade=t=out:st=${Math.max(0, total - 1.5).toFixed(3)}:d=1.5[aout]`;
-    maps.push("-map", "[aout]", "-c:a", "aac", "-b:a", "192k");
+    maps.push('-map', '[aout]', '-c:a', 'aac', '-b:a', '192k');
   }
 
   args.push(
-    "-filter_complex",
+    '-filter_complex',
     full,
     ...maps,
-    "-c:v",
-    "libx264",
-    "-crf",
-    "18",
-    "-preset",
-    "slow",
-    "-pix_fmt",
-    "yuv420p",
-    "-movflags",
-    "+faststart",
-    "-r",
+    '-c:v',
+    'libx264',
+    '-crf',
+    '18',
+    '-preset',
+    'slow',
+    '-pix_fmt',
+    'yuv420p',
+    '-movflags',
+    '+faststart',
+    '-r',
     String(fps),
-    output,
+    output
   );
 
-  await run("ffmpeg", args, { maxBuffer: 1 << 28 });
+  await run('ffmpeg', args, { maxBuffer: 1 << 28 });
   return { output, total, bpm };
 }
 
@@ -293,19 +291,16 @@ export async function edit(plan, outDir) {
  * made importing this module throw before the importer got a chance to use it.
  */
 const argv = process.argv.slice(2);
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
-  const planPath = argv.find((a) => !a.startsWith("--"));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const planPath = argv.find((a) => !a.startsWith('--'));
   if (!planPath) {
-    console.error("usage: node edit.mjs <plan.json> [--out-dir promo-output]");
+    console.error('usage: node edit.mjs <plan.json> [--out-dir promo-output]');
     process.exit(2);
   }
 
-  const outAt = argv.indexOf("--out-dir");
-  const outDir = outAt >= 0 ? argv[outAt + 1] : "promo-output";
-  const plan = JSON.parse(readFileSync(planPath, "utf8"));
+  const outAt = argv.indexOf('--out-dir');
+  const outDir = outAt >= 0 ? argv[outAt + 1] : 'promo-output';
+  const plan = JSON.parse(readFileSync(planPath, 'utf8'));
 
   const result = await edit(plan, outDir);
   console.log(`\nwrote ${result.output} — ${result.total.toFixed(1)}s`);

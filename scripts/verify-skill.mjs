@@ -56,14 +56,14 @@ if (!existsSync(skillFile)) {
 
     if (fields.name !== SKILL) {
       problems.push(
-        `skills/${SKILL}/SKILL.md: name "${fields.name}" does not match directory "${SKILL}"`,
+        `skills/${SKILL}/SKILL.md: name "${fields.name}" does not match directory "${SKILL}"`
       );
     }
     if (!fields.description) {
       problems.push(`skills/${SKILL}/SKILL.md: missing "description"`);
     } else if (fields.description.length > 1024) {
       problems.push(
-        `skills/${SKILL}/SKILL.md: description exceeds 1024 characters (${fields.description.length})`,
+        `skills/${SKILL}/SKILL.md: description exceeds 1024 characters (${fields.description.length})`
       );
     }
     if (skillBody.trim().length < 100) {
@@ -72,15 +72,10 @@ if (!existsSync(skillFile)) {
   }
 }
 
-// Files SKILL.md sends the agent to. A reference that moved is invisible until an agent
-// follows the link mid-run and finds nothing there.
-for (const [, path] of skillBody.matchAll(
-  /\b((?:references|scripts)\/[\w.-]+\.(?:md|mjs))/g,
-)) {
+// Files SKILL.md sends the agent to: a moved reference only fails mid-run, silently.
+for (const [, path] of skillBody.matchAll(/\b((?:references|scripts)\/[\w.-]+\.(?:md|mjs))/g)) {
   if (!existsSync(join(SKILL_DIR, path))) {
-    problems.push(
-      `skills/${SKILL}/SKILL.md: points at "${path}", which does not exist`,
-    );
+    problems.push(`skills/${SKILL}/SKILL.md: points at "${path}", which does not exist`);
   }
 }
 
@@ -89,9 +84,7 @@ const referencesDir = join(SKILL_DIR, 'references');
 if (existsSync(referencesDir)) {
   for (const file of readdirSync(referencesDir)) {
     if (!skillBody.includes(`references/${file}`)) {
-      problems.push(
-        `skills/${SKILL}/references/${file}: never referenced from SKILL.md`,
-      );
+      problems.push(`skills/${SKILL}/references/${file}: never referenced from SKILL.md`);
     }
   }
 }
@@ -99,14 +92,10 @@ if (existsSync(referencesDir)) {
 // The manifests: one malformed field breaks every install, and breaks it silently.
 const plugin = readJson('.claude-plugin/plugin.json');
 if (plugin) {
-  if (plugin.name !== SKILL)
-    problems.push(`.claude-plugin/plugin.json: "name" must be "${SKILL}"`);
-  if (!plugin.description)
-    problems.push('.claude-plugin/plugin.json: missing "description"');
-  if (!plugin.version)
-    problems.push('.claude-plugin/plugin.json: missing "version"');
-  if (!plugin.author?.name)
-    problems.push('.claude-plugin/plugin.json: missing "author.name"');
+  if (plugin.name !== SKILL) problems.push(`.claude-plugin/plugin.json: "name" must be "${SKILL}"`);
+  if (!plugin.description) problems.push('.claude-plugin/plugin.json: missing "description"');
+  if (!plugin.version) problems.push('.claude-plugin/plugin.json: missing "version"');
+  if (!plugin.author?.name) problems.push('.claude-plugin/plugin.json: missing "author.name"');
 }
 
 const marketplace = readJson('.claude-plugin/marketplace.json');
@@ -116,18 +105,15 @@ if (marketplace) {
   const entries = Array.isArray(marketplace.plugins) ? marketplace.plugins : [];
   const entry = entries.find((candidate) => candidate.name === SKILL);
   if (!entry) {
-    problems.push(
-      `.claude-plugin/marketplace.json: no plugin entry named "${SKILL}"`,
-    );
+    problems.push(`.claude-plugin/marketplace.json: no plugin entry named "${SKILL}"`);
   } else if (entry.source !== './') {
     problems.push(
-      `.claude-plugin/marketplace.json: plugin "${SKILL}" source must be "./" (this repo is the plugin)`,
+      `.claude-plugin/marketplace.json: plugin "${SKILL}" source must be "./" (this repo is the plugin)`
     );
   }
 }
 
-// README links. The images are the whole point of the README, and a moved asset shows as
-// a broken-image icon that nobody notices until someone else opens the page.
+// README links: a moved asset shows as a broken-image icon nobody notices.
 if (existsSync(join(ROOT, 'README.md'))) {
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   const targets = [
@@ -147,6 +133,4 @@ if (problems.length > 0) {
   for (const problem of problems) console.error(`  - ${problem}`);
   process.exit(1);
 }
-console.log(
-  `Skill "${SKILL}" valid: SKILL.md, references, scripts, manifests, README links.`,
-);
+console.log(`Skill "${SKILL}" valid: SKILL.md, references, scripts, manifests, README links.`);

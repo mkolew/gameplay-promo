@@ -5,27 +5,37 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  # Manifests, SKILL.md and the links between them. No ffmpeg, so this answers in seconds
-  # and is the check that fails when an install or a mid-run reference would break.
-  verify:
+  # Formatting, manifests, SKILL.md and the links between them. No ffmpeg, so it answers in seconds.
+  validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-      - run: npm run verify
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm validate
 
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-      # The beat detector shells out to ffmpeg for every measurement, so the tests are
-      # meaningless without it — and it is the skill's only runtime dependency.
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+      # The beat detector shells out to ffmpeg per measurement; without it the tests prove nothing.
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: ffmpeg -version | head -1
-      - run: npm test
+      - run: pnpm test

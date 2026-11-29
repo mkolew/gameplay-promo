@@ -4,9 +4,22 @@
   "private": true,
   "description": "Claude Code skill that films a game and cuts it into a promo video — opener, gameplay, closing card, scored to music",
   "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": "^24"
+  },
   "scripts": {
     "test": "node --test skills/gameplay-promo/scripts/beats.test.mjs",
-    "verify": "node scripts/verify-skill.mjs"
+    "verify": "node scripts/verify-skill.mjs",
+    "format": "prettier . --check",
+    "format:fix": "prettier . --write",
+    "validate": "pnpm format && pnpm verify",
+    "prepare": "husky"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "husky": "9.1.7",
+    "lint-staged": "17.6.0",
+    "prettier": "3.9.9"
+  }
 }

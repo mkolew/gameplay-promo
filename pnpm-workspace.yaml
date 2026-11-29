@@ -1,0 +1,11 @@
+packages:
+  - '.'
+
+# Make sure we only use specific package versions, no ranges
+savePrefix: ''
+
+# Security settings
+minimumReleaseAge: 1440 # minimum number of minutes that must pass after a version is published before pnpm will install it
+
+# Peer dependency settings
+strictPeerDependencies: true # fail to install if peer dependencies are missing or incompatible

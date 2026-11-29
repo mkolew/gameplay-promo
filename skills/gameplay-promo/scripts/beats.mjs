@@ -25,10 +25,10 @@
  * onset at once, so one bad peak is one bad sample out of hundreds.
  */
 
-import { execFile } from "node:child_process";
-import { writeFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
-import { promisify } from "node:util";
+import { execFile } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
@@ -62,36 +62,24 @@ const WINDOW_SAMPLES = 256;
  */
 async function envelope(track, seconds) {
   const filter = [
-    "aresample=44100",
+    'aresample=44100',
     `asetnsamples=n=${WINDOW_SAMPLES}:p=0`,
-    "lowpass=f=150",
-    "astats=metadata=1:reset=1",
-    "ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-",
-  ].join(",");
+    'lowpass=f=150',
+    'astats=metadata=1:reset=1',
+    'ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-',
+  ].join(',');
 
   const { stdout } = await run(
-    "ffmpeg",
-    [
-      "-v",
-      "error",
-      "-t",
-      String(seconds),
-      "-i",
-      track,
-      "-af",
-      filter,
-      "-f",
-      "null",
-      "-",
-    ],
-    { maxBuffer: 1 << 28 },
+    'ffmpeg',
+    ['-v', 'error', '-t', String(seconds), '-i', track, '-af', filter, '-f', 'null', '-'],
+    { maxBuffer: 1 << 28 }
   );
 
   const times = [];
   const levels = [];
   let at = 0;
 
-  for (const line of stdout.split("\n")) {
+  for (const line of stdout.split('\n')) {
     const stamp = line.match(/pts_time:([0-9.]+)/);
     if (stamp) {
       at = Number(stamp[1]);
@@ -101,7 +89,7 @@ async function envelope(track, seconds) {
     if (level) {
       times.push(at);
       // Silence reads as -inf, which would poison every average it touches.
-      levels.push(level[1] === "-inf" ? -90 : Number(level[1]));
+      levels.push(level[1] === '-inf' ? -90 : Number(level[1]));
     }
   }
 
@@ -190,10 +178,7 @@ function comb(strength, dt) {
         const i = Math.round(t / dt);
         if (i < strength.length) {
           // The neighbours count too: a kick lands a few milliseconds off the mathematical grid.
-          score +=
-            strength[i] +
-            0.5 * (strength[i - 1] ?? 0) +
-            0.5 * (strength[i + 1] ?? 0);
+          score += strength[i] + 0.5 * (strength[i - 1] ?? 0) + 0.5 * (strength[i + 1] ?? 0);
           beats++;
         }
       }
@@ -217,8 +202,7 @@ function comb(strength, dt) {
    * Peakiness cannot be fooled that way. If a track has a beat, one grid fits far better than the
    * rest; if it does not, every grid fits equally badly and the ratio sits near 1.
    */
-  const average =
-    scores.reduce((sum, v) => sum + v, 0) / Math.max(1, scores.length);
+  const average = scores.reduce((sum, v) => sum + v, 0) / Math.max(1, scores.length);
   return { ...best, confidence: average > 0 ? best.score / average : 0 };
 }
 
@@ -242,10 +226,7 @@ function grid(tempo, strength, dt) {
     const i = Math.round(t / dt);
     beats.push({
       at: Number(t.toFixed(3)),
-      energy:
-        (strength[i] ?? 0) +
-        0.5 * (strength[i - 1] ?? 0) +
-        0.5 * (strength[i + 1] ?? 0),
+      energy: (strength[i] ?? 0) + 0.5 * (strength[i - 1] ?? 0) + 0.5 * (strength[i + 1] ?? 0),
     });
   }
 
@@ -270,10 +251,7 @@ export function snap(beats, at) {
   if (beats.length === 0) {
     return at;
   }
-  return beats.reduce(
-    (best, b) => (Math.abs(b - at) < Math.abs(best - at) ? b : best),
-    beats[0],
-  );
+  return beats.reduce((best, b) => (Math.abs(b - at) < Math.abs(best - at) ? b : best), beats[0]);
 }
 
 /**
@@ -306,22 +284,17 @@ export async function analyse(track, seconds = 60) {
  * made importing this module throw before the importer got a chance to use it.
  */
 const argv = process.argv.slice(2);
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
-  const track = argv.find((a) => !a.startsWith("--"));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const track = argv.find((a) => !a.startsWith('--'));
   if (!track) {
-    console.error(
-      "usage: node beats.mjs <track> [--seconds 60] [--json out.json]",
-    );
+    console.error('usage: node beats.mjs <track> [--seconds 60] [--json out.json]');
     process.exit(2);
   }
 
-  const seconds = Number(argv[argv.indexOf("--seconds") + 1]) || 60;
+  const seconds = Number(argv[argv.indexOf('--seconds') + 1]) || 60;
   const result = await analyse(track, seconds);
 
-  const jsonAt = argv.indexOf("--json");
+  const jsonAt = argv.indexOf('--json');
   if (jsonAt >= 0 && argv[jsonAt + 1]) {
     writeFileSync(argv[jsonAt + 1], JSON.stringify(result, null, 2));
   }
