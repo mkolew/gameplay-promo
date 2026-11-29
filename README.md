@@ -1,8 +1,10 @@
 <p align="center">
-  <img src="assets/logo.png" alt="gameplay-promo" width="120">
+  <img src="assets/hero.svg" alt="A film strip with an opener, a gameplay frame and a closing card, cut on the beats of a music waveform" width="400">
 </p>
 
 <h1 align="center">gameplay-promo</h1>
+
+<p align="center"><i>Real gameplay, cut on the beat.</i></p>
 
 <p align="center">
   A Claude Code skill that films a game you already have and cuts it into a promo video —

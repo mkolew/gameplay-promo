@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 320" width="440" height="320">
+  <!-- The promo in ink: three frames (opener, gameplay, closing card) over the beat they are cut on. -->
+  <defs>
+    <!-- Slight wobble so the strokes read as drawn by hand rather than set by a machine. -->
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11" />
+      <feDisplacementMap in="SourceGraphic" scale="3.5" />
+    </filter>
+  </defs>
+
+  <g filter="url(#ink)" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-3 220 140)">
+      <!-- The strip: white fill so it stays readable on GitHub's dark theme too. -->
+      <rect x="28" y="62" width="384" height="156" rx="6" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="4" />
+      <g fill="none" stroke="#1B1B1B" stroke-width="2.5">
+        <rect x="44" y="70" width="14" height="10" rx="2" />
+        <rect x="84" y="70" width="14" height="10" rx="2" />
+        <rect x="124" y="70" width="14" height="10" rx="2" />
+        <rect x="164" y="70" width="14" height="10" rx="2" />
+        <rect x="204" y="70" width="14" height="10" rx="2" />
+        <rect x="244" y="70" width="14" height="10" rx="2" />
+        <rect x="284" y="70" width="14" height="10" rx="2" />
+        <rect x="324" y="70" width="14" height="10" rx="2" />
+        <rect x="364" y="70" width="14" height="10" rx="2" />
+        <rect x="44" y="200" width="14" height="10" rx="2" />
+        <rect x="84" y="200" width="14" height="10" rx="2" />
+        <rect x="124" y="200" width="14" height="10" rx="2" />
+        <rect x="164" y="200" width="14" height="10" rx="2" />
+        <rect x="204" y="200" width="14" height="10" rx="2" />
+        <rect x="244" y="200" width="14" height="10" rx="2" />
+        <rect x="284" y="200" width="14" height="10" rx="2" />
+        <rect x="324" y="200" width="14" height="10" rx="2" />
+        <rect x="364" y="200" width="14" height="10" rx="2" />
+      </g>
+
+      <!-- The three frames. -->
+      <g fill="none" stroke="#1B1B1B" stroke-width="3">
+        <rect x="40" y="90" width="112" height="100" rx="4" />
+        <rect x="164" y="90" width="112" height="100" rx="4" />
+        <rect x="288" y="90" width="112" height="100" rx="4" />
+      </g>
+
+      <!-- Opener: the main character, close and large. -->
+      <g stroke="#1B1B1B" stroke-width="3">
+        <circle cx="96" cy="128" r="20" fill="#1B1B1B" />
+        <path d="M60 188 q36 -46 72 0" fill="#1B1B1B" />
+      </g>
+
+      <!-- Gameplay: a jump over a gap, its arc dashed. -->
+      <g fill="none" stroke="#1B1B1B" stroke-width="3">
+        <path d="M170 172 H204 M236 172 H270" />
+        <path d="M196 164 q24 -54 48 0" stroke-dasharray="3 7" stroke-width="2.5" />
+        <circle cx="220" cy="118" r="7" fill="#1B1B1B" />
+        <path d="M220 125 v14 M220 139 l-7 10 M220 139 l7 10 M210 130 l20 -2" />
+        <path d="M254 112 l4 8 l9 1 l-7 6 l2 9 l-8 -5 l-8 5 l2 -9 l-7 -6 l9 -1 Z" fill="#FFFFFF" />
+      </g>
+
+      <!-- Closing card: a title and a line under it. -->
+      <g fill="none" stroke="#1B1B1B" stroke-width="3">
+        <path d="M310 134 q7 -6 14 0 t14 0 t14 0 t14 0 t14 0" stroke-width="4" />
+        <path d="M322 156 q6 -5 12 0 t12 0 t12 0 t12 0" />
+      </g>
+    </g>
+
+    <!-- The track as a waveform; the two cuts land on its loudest beats. -->
+    <g fill="none" stroke="#2F6FDB" stroke-width="3">
+      <path d="M34 260 V272 M43 258 V274 M52 262 V270 M61 252 V280 M70 256 V276 M79 256 V276 M88 260 V272 M97 262 V270 M106 262 V270 M115 262 V270 M124 256 V276 M133 254 V278 M142 258 V274 M151 262 V270 M160 240 V292 M169 260 V272 M178 254 V278 M187 254 V278 M196 258 V274 M205 258 V274 M214 260 V272 M223 262 V270 M232 258 V274 M241 260 V272 M250 262 V270 M259 252 V280 M268 258 V274 M277 258 V274 M286 240 V292 M295 260 V272 M304 258 V274 M313 258 V274 M322 252 V280 M331 252 V280 M340 258 V274 M349 262 V270 M358 254 V278 M367 258 V274 M376 252 V280 M385 256 V276 M394 254 V278 M403 260 V272" stroke-width="3.5" />
+      <path d="M160 216 V224 M160 230 V238" stroke-width="2.5" />
+      <path d="M286 210 V218 M286 224 V232" stroke-width="2.5" />
+    </g>
+  </g>
+</svg>
