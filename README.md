@@ -49,7 +49,7 @@ will not see is worse than no promo, because the first review says so.
 
 ## What it needs
 
-`ffmpeg` and `ffprobe` on PATH, and Node 18+. Nothing else: no Python, no beat-detection library, no
+`ffmpeg` and `ffprobe` on PATH, and Node 24. Nothing else: no Python, no beat-detection library, no
 video framework. Tempo is found with ffmpeg's own audio filters.
 
 ## What it may change in your game
@@ -79,37 +79,10 @@ written from documented features and say so.
 | `scripts/beats.mjs`      | tempo and beat grid, using ffmpeg alone                                                                                     |
 | `scripts/edit.mjs`       | samples the windows, joins them, lays the music under, encodes                                                              |
 
-```bash
-node --test skills/gameplay-promo/scripts/beats.test.mjs
-```
+The beat detector is tested against synthetic click tracks at known tempos.
 
-The beat detector is tested against synthetic click tracks at known tempos, because "does 140 BPM
-sound right for this song" is not an assertion.
-
-## Notes worth knowing
-
-- **Recording runs below real time.** Every frame is encoded as it is drawn — measured at 64% on a
-  1080p Godot project. The written file is correct-speed regardless; only playing it feels slow.
-- **An unknown flag is ignored silently.** A film mode that was never implemented produces a clean
-  capture full of chrome and exit code 0, so the skill verifies the flag exists and looks at a frame.
-- **The game's own captured audio is never the soundtrack.** Engines often record it, and it is
-  tempting because it is free and in sync — but it carries whatever the game happened to be doing
-  that second, and does not survive being cut into six-second windows.
-- **The opener's character must be drawn 3–4x its gameplay size.** In play it is sized to fit
-  between obstacles; alone on a 1920-wide frame at that size it is a speck. This is the single most
-  common way the opener comes out disappointing.
-
-## Layout
-
-```
-skills/gameplay-promo/
-  SKILL.md          what the agent reads
-  references/       one file per step, plus the per-engine recipes
-  scripts/          the four tools above, and the beat detector's tests
-```
-
-Also listed in [mkolew/ai](https://github.com/mkolew/ai) alongside the other skills; this repo is
-where it lives.
+Development: `pnpm validate` (format and verify) and `pnpm test` (needs ffmpeg). Also listed in the
+[mkolew/ai](https://github.com/mkolew/ai) marketplace; this repo is where it lives.
 
 ## License
 
