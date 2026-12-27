@@ -40,16 +40,7 @@ async function clickTrack(bpm, seconds) {
   const path = join(workspace, `click-${bpm}.wav`);
   const expression = `0.9*sin(2*PI*60*t)*exp(-14*mod(t\\,${period}))`;
 
-  await run('ffmpeg', [
-    '-v',
-    'error',
-    '-y',
-    '-f',
-    'lavfi',
-    '-i',
-    `aevalsrc='${expression}':d=${seconds}:s=44100`,
-    path,
-  ]);
+  await run('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', `aevalsrc='${expression}':d=${seconds}:s=44100`, path]);
 
   return path;
 }
@@ -97,22 +88,10 @@ test('scores a track with no beat lower than one with a beat', async () => {
   // A steady tone has no onsets at all, so any grid fits it equally badly. The edit step reads this
   // to decide between beat-locked cuts and plain fades, so the two must be separable.
   const flat = join(workspace, 'tone.wav');
-  await run('ffmpeg', [
-    '-v',
-    'error',
-    '-y',
-    '-f',
-    'lavfi',
-    '-i',
-    "aevalsrc='0.5*sin(2*PI*60*t)':d=20:s=44100",
-    flat,
-  ]);
+  await run('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', "aevalsrc='0.5*sin(2*PI*60*t)':d=20:s=44100", flat]);
 
   const tone = await analyse(flat, 20);
   const clicks = await analyse(await clickTrack(120, 20), 20);
 
-  assert.ok(
-    clicks.confidence > tone.confidence * 2,
-    `a click track (${clicks.confidence}) should score far above a flat tone (${tone.confidence})`
-  );
+  assert.ok(clicks.confidence > tone.confidence * 2, `a click track (${clicks.confidence}) should score far above a flat tone (${tone.confidence})`);
 });

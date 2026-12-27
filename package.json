@@ -3,7 +3,7 @@
   "private": true,
   "description": "Claude Code skill that films a game and cuts it into a promo video — opener, gameplay, closing card, scored to music",
   "type": "module",
-  "packageManager": "pnpm@12.8.1",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": "^24"
   },
@@ -18,7 +18,7 @@
   "license": "MIT",
   "devDependencies": {
     "husky": "9.1.7",
-    "lint-staged": "17.6.0",
-    "prettier": "3.9.9"
+    "lint-staged": "17.7.1",
+    "prettier": "3.10.3"
   }
 }

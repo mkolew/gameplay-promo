@@ -55,16 +55,12 @@ if (!existsSync(skillFile)) {
     skillBody = match[2];
 
     if (fields.name !== SKILL) {
-      problems.push(
-        `skills/${SKILL}/SKILL.md: name "${fields.name}" does not match directory "${SKILL}"`
-      );
+      problems.push(`skills/${SKILL}/SKILL.md: name "${fields.name}" does not match directory "${SKILL}"`);
     }
     if (!fields.description) {
       problems.push(`skills/${SKILL}/SKILL.md: missing "description"`);
     } else if (fields.description.length > 1024) {
-      problems.push(
-        `skills/${SKILL}/SKILL.md: description exceeds 1024 characters (${fields.description.length})`
-      );
+      problems.push(`skills/${SKILL}/SKILL.md: description exceeds 1024 characters (${fields.description.length})`);
     }
     if (skillBody.trim().length < 100) {
       problems.push(`skills/${SKILL}/SKILL.md: body looks empty`);
@@ -96,22 +92,18 @@ if (plugin) {
   if (!plugin.description) problems.push('.claude-plugin/plugin.json: missing "description"');
   if (!plugin.author?.name) problems.push('.claude-plugin/plugin.json: missing "author.name"');
   // Without a version Claude Code uses the commit SHA, so every push reaches installed users.
-  if (plugin.version)
-    problems.push('.claude-plugin/plugin.json: remove "version" (it pins installs)');
+  if (plugin.version) problems.push('.claude-plugin/plugin.json: remove "version" (it pins installs)');
 }
 
 const marketplace = readJson('.claude-plugin/marketplace.json');
 if (marketplace) {
-  if (!marketplace.owner?.name)
-    problems.push('.claude-plugin/marketplace.json: missing "owner.name"');
+  if (!marketplace.owner?.name) problems.push('.claude-plugin/marketplace.json: missing "owner.name"');
   const entries = Array.isArray(marketplace.plugins) ? marketplace.plugins : [];
   const entry = entries.find((candidate) => candidate.name === SKILL);
   if (!entry) {
     problems.push(`.claude-plugin/marketplace.json: no plugin entry named "${SKILL}"`);
   } else if (entry.source !== './') {
-    problems.push(
-      `.claude-plugin/marketplace.json: plugin "${SKILL}" source must be "./" (this repo is the plugin)`
-    );
+    problems.push(`.claude-plugin/marketplace.json: plugin "${SKILL}" source must be "./" (this repo is the plugin)`);
   }
 }
 

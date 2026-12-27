@@ -83,9 +83,7 @@ function capture(shot, out) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, { shell: true, stdio: 'inherit' });
     child.on('error', reject);
-    child.on('exit', (code) =>
-      code === 0 ? resolve() : reject(new Error(`shot "${shot.name}" exited ${code}`))
-    );
+    child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`shot "${shot.name}" exited ${code}`))));
   });
 }
 
@@ -196,9 +194,7 @@ export async function film(plan, outDir) {
      */
     if (shot.interactive) {
       if (info.seconds < MIN_INTERACTIVE_S) {
-        problems.push(
-          `only ${info.seconds.toFixed(2)}s recorded — was the game quit straight away?`
-        );
+        problems.push(`only ${info.seconds.toFixed(2)}s recorded — was the game quit straight away?`);
       }
     } else if (info.seconds < shot.seconds * 0.5) {
       problems.push(`only ${info.seconds.toFixed(2)}s of the ${shot.seconds}s asked for`);
@@ -211,8 +207,7 @@ export async function film(plan, outDir) {
     }
 
     process.stdout.write(
-      `  ok ${info.width}x${info.height} @ ${info.fps.toFixed(0)}fps, ` +
-        `${info.seconds.toFixed(2)}s, luma ${middle.toFixed(0)}\n`
+      `  ok ${info.width}x${info.height} @ ${info.fps.toFixed(0)}fps, ` + `${info.seconds.toFixed(2)}s, luma ${middle.toFixed(0)}\n`
     );
     clips.push({ name: shot.name, path, seconds: info.seconds });
   }

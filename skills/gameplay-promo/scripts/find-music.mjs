@@ -99,15 +99,7 @@ function walk(dir, depth = 6) {
  */
 async function seconds(path) {
   try {
-    const { stdout } = await run('ffprobe', [
-      '-v',
-      'error',
-      '-show_entries',
-      'format=duration',
-      '-of',
-      'default=nw=1:nk=1',
-      path,
-    ]);
+    const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', path]);
     return Number(stdout.trim()) || 0;
   } catch {
     return 0;
@@ -188,9 +180,7 @@ function dedupe(tracks) {
     }
   }
 
-  return [...best.values()]
-    .map(({ depth, ...track }) => track)
-    .sort((a, b) => b.seconds - a.seconds);
+  return [...best.values()].map(({ depth, ...track }) => track).sort((a, b) => b.seconds - a.seconds);
 }
 
 /*
@@ -211,18 +201,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log('no audio files found — ask the user for a path');
   } else {
     const music = tracks.filter((t) => t.likelyTrack);
-    console.log(
-      `${tracks.length} distinct audio file(s), ${music.length} long enough to be music:\n`
-    );
+    console.log(`${tracks.length} distinct audio file(s), ${music.length} long enough to be music:\n`);
     for (const track of tracks) {
       const mark = track.likelyTrack ? '♪' : ' ';
-      const beat = track.bpm
-        ? `  ${String(track.bpm).padStart(6)} BPM (conf ${track.confidence})`
-        : '';
+      const beat = track.bpm ? `  ${String(track.bpm).padStart(6)} BPM (conf ${track.confidence})` : '';
       const copies = track.copies > 1 ? `  (${track.copies} copies)` : '';
-      console.log(
-        `  ${mark} ${String(Math.round(track.seconds)).padStart(4)}s  ${track.path}${beat}${copies}`
-      );
+      console.log(`  ${mark} ${String(Math.round(track.seconds)).padStart(4)}s  ${track.path}${beat}${copies}`);
     }
   }
 }

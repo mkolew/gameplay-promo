@@ -66,15 +66,7 @@ const SEGMENT_S = 6;
  * @returns {Promise<number>}
  */
 async function duration(path) {
-  const { stdout } = await run('ffprobe', [
-    '-v',
-    'error',
-    '-show_entries',
-    'format=duration',
-    '-of',
-    'default=nw=1:nk=1',
-    path,
-  ]);
+  const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', path]);
   return Number(stdout.trim());
 }
 
@@ -128,10 +120,7 @@ async function windows(plan, outDir) {
     }
 
     if (fits < count) {
-      process.stdout.write(
-        `  note: ${shot.name} holds ${fits} segment(s) of ${each}s, not ${count} — ` +
-          `the take is ${length.toFixed(1)}s\n`
-      );
+      process.stdout.write(`  note: ${shot.name} holds ${fits} segment(s) of ${each}s, not ${count} — ` + `the take is ${length.toFixed(1)}s\n`);
     }
   }
 
@@ -196,10 +185,7 @@ function graph(shots, fps) {
   const labels = shots.map((_, i) => `[v${i}]`).join('');
   parts.push(`${labels}concat=n=${shots.length}:v=1:a=0[vc]`);
 
-  parts.push(
-    `[vc]fade=t=in:st=0:d=${HEAD_FADE},` +
-      `fade=t=out:st=${Math.max(0, total - TAIL_FADE).toFixed(3)}:d=${TAIL_FADE}[vout]`
-  );
+  parts.push(`[vc]fade=t=in:st=0:d=${HEAD_FADE},` + `fade=t=out:st=${Math.max(0, total - TAIL_FADE).toFixed(3)}:d=${TAIL_FADE}[vout]`);
 
   return { filter: parts.join(';'), total };
 }
@@ -228,9 +214,7 @@ export async function edit(plan, outDir) {
       bpm = music.bpm;
       process.stdout.write(`music: ${music.bpm} BPM, confidence ${music.confidence}\n`);
     } else {
-      process.stdout.write(
-        `music: no reliable beat (confidence ${music.confidence}); cutting without it\n`
-      );
+      process.stdout.write(`music: no reliable beat (confidence ${music.confidence}); cutting without it\n`);
     }
   } else {
     process.stdout.write('music: none given — the film will be silent\n');
@@ -239,9 +223,7 @@ export async function edit(plan, outDir) {
   const sampled = await windows(plan, outDir);
   const shots = alignToBeats(sampled, beats);
   for (const shot of shots) {
-    process.stdout.write(
-      `  ${shot.name}: ${shot.seconds}s from ${shot.start}s, ends at ${shot.cutAt}s\n`
-    );
+    process.stdout.write(`  ${shot.name}: ${shot.seconds}s from ${shot.start}s, ends at ${shot.cutAt}s\n`);
   }
 
   const { filter, total } = graph(shots, fps);

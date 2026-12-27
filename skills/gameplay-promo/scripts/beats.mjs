@@ -69,11 +69,9 @@ async function envelope(track, seconds) {
     'ametadata=print:key=lavfi.astats.Overall.RMS_level:file=-',
   ].join(',');
 
-  const { stdout } = await run(
-    'ffmpeg',
-    ['-v', 'error', '-t', String(seconds), '-i', track, '-af', filter, '-f', 'null', '-'],
-    { maxBuffer: 1 << 28 }
-  );
+  const { stdout } = await run('ffmpeg', ['-v', 'error', '-t', String(seconds), '-i', track, '-af', filter, '-f', 'null', '-'], {
+    maxBuffer: 1 << 28,
+  });
 
   const times = [];
   const levels = [];
