@@ -13,6 +13,8 @@
 
 ## What it produced
 
+🔊 Turn the sound on: the cuts follow the music.
+
 https://github.com/user-attachments/assets/d7da3e7b-9969-4262-a088-3f4ee579d7b4
 
 **[The Last Space Voyager 3D](https://spacevoyager3d.kolev.work)**. Every frame came out of the running
