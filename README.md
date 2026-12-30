@@ -13,11 +13,11 @@
 
 ## What it produced
 
-https://github.com/user-attachments/assets/31e5a69d-6722-45ec-ade0-1e3abaff3e36
+https://github.com/user-attachments/assets/d7da3e7b-9969-4262-a088-3f4ee579d7b4
 
-**[The Last Space Voyager](https://spacevoyager.kolev.work)**. Every frame came out of the running
-game: the opener is a scene the skill added to the project, the gameplay is one three-minute take
-played by a human and sampled into four windows, and the track was already in the repo.
+**[The Last Space Voyager 3D](https://spacevoyager3d.kolev.work)**. Every frame came out of the running
+game: the opener is a scene added to the project for the film, the gameplay is five short runs flown by
+an autopilot, each with a different ship and further into the game, and the track was already in the repo.
 
 ## Install
 
